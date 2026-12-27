@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15243B" />
+  <title>Cellio Admin — Internal Operations Console</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/cellio-icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --cellio-blue: #1458DD;
+      --cellio-amber: #FFB800;
+      --cellio-navy: #15243B;
+      --cellio-bg: #F8FAFD;
+      --cellio-ink: #172033;
+      --cellio-border: #E2E8F0;
+    }
+    body { margin: 0; background: var(--cellio-bg); color: var(--cellio-ink); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 14px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- AUTH GATE -->
+  <div id="authGate" class="min-h-screen flex items-center justify-center p-4 bg-[#15243B]">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <img src="./assets/cellio-wordmark.png" alt="cellio" class="h-8 w-auto object-contain" />
+        <span class="px-2.5 py-0.5 rounded-full bg-[#15243B] text-[#FFB800] text-[10px] font-extrabold uppercase tracking-wider">Internal Admin</span>
+      </div>
+      <div>
+        <h1 class="text-xl font-extrabold text-[#172033]">Founder &amp; Operations Console</h1>
+        <p class="text-xs text-[#64748B] mt-1">Restricted to authorized Cellio platform administrators. Connected to <code class="font-mono text-[#1458DD]">cellio-backend</code>.</p>
+      </div>
+      <form id="loginForm" class="space-y-3 text-xs">
+        <label class="block space-y-1">
+          <span class="font-bold text-[#334155]">API Base URL</span>
+          <input id="apiBaseInput" type="url" value="http://localhost:4000/api/v1" class="w-full h-10 px-3 rounded-xl bg-[#F8FAFD] border border-[#CBD5E1] font-mono text-xs" />
+        </label>
+        <label class="block space-y-1">
+          <span class="font-bold text-[#334155]">Admin Email</span>
+          <input id="emailInput" type="email" required value="admin@cellio.demo" class="w-full h-10 px-3 rounded-xl bg-[#F8FAFD] border border-[#CBD5E1] text-sm font-semibold" />
+        </label>
+        <label class="block space-y-1">
+          <span class="font-bold text-[#334155]">Password</span>
+          <input id="passInput" type="password" required value="CellioDemo!2026" class="w-full h-10 px-3 rounded-xl bg-[#F8FAFD] border border-[#CBD5E1] text-sm font-semibold" />
+        </label>
+        <div id="loginErr" class="hidden text-xs font-semibold text-[#C93636] bg-[#FEF2F2] border border-[#FECACA] rounded-xl p-2.5"></div>
+        <button type="submit" class="w-full min-h-[44px] rounded-xl bg-[#1458DD] hover:bg-[#103FA3] text-white text-sm font-extrabold cursor-pointer">Sign In to Operations Console</button>
+      </form>
+      <div class="text-[11px] text-[#64748B] text-center">Synthetic demo credentials prefilled for local dev only. Never expose this console publicly without SSO + MFA.</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONSOLE -->
+  <div id="consoleApp" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-[#15243B] text-white border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="./assets/cellio-icon.png" alt="cellio" class="h-8 w-8 rounded-lg object-contain bg-white p-0.5 shrink-0" />
+          <div class="leading-tight min-w-0">
+            <div class="text-sm font-extrabold flex items-center gap-1.5 whitespace-nowrap">Cellio Admin <span class="px-1.5 py-0.5 rounded bg-[#FFB800] text-[#172033] text-[9px] sm:text-[10px] font-extrabold uppercase">Internal</span></div>
+            <div class="text-[11px] text-slate-300 truncate" id="adminIdentity">Founder Ops</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="refreshBtn" type="button" aria-label="Refresh" class="min-h-[36px] px-2.5 sm:px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">↻<span class="hidden sm:inline"> Refresh</span></button>
+          <button id="logoutBtn" type="button" class="min-h-[36px] px-2.5 sm:px-3 rounded-lg bg-[#C93636]/90 hover:bg-[#C93636] text-xs font-bold cursor-pointer whitespace-nowrap">Out<span class="hidden sm:inline"> / Sign Out</span></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- KPI ROW -->
+      <div id="kpiRow" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+
+      <!-- TAB BAR -->
+      <nav id="adminTabs" class="flex flex-wrap gap-1.5 bg-white border border-[#E2E8F0] rounded-2xl p-1.5 text-xs font-bold"></nav>
+
+      <!-- TAB CONTENT -->
+      <div id="tabBody" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#15243B] text-white text-xs font-semibold shadow-2xl"></div>
+
+  <script type="module">
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    let apiBase = 'http://localhost:4000/api/v1';
+    let token = null;
+    let currentTab = 'kyb';
+    let overview = null;
+    let audits = [];
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(`${apiBase}${path}`, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(opts.headers || {}) },
+      });
+      const json = await res.json().catch(() => ({ ok: false, error: 'Invalid JSON response' }));
+      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      return json.data;
+    }
+
+    async function loadAll() {
+      overview = await api('/admin/overview');
+      audits = await api('/admin/audit');
+      renderKpis();
+      renderTabs();
+      renderTab();
+    }
+
+    function renderKpis() {
+      const m = overview.metrics;
+      const cards = [
+        ['Businesses', m.totalBusinesses, 'text-[#172033]'],
+        ['Pending KYB', m.pendingKyb, 'text-[#B7791F]'],
+        ['Active Listings', m.activeB2CListings, 'text-[#1458DD]'],
+        ['Open Disputes', m.openDisputes, 'text-[#C93636]'],
+        ['B2B Orders', m.totalB2BOrders, 'text-[#16865B]'],
+        ['Audit Events', m.auditCount, 'text-[#172033]'],
+      ];
+      document.getElementById('kpiRow').innerHTML = cards.map(([l, v, c]) =>
+        `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5"><div class="text-[11px] font-semibold text-[#64748B]">${esc(l)}</div><div class="text-2xl font-extrabold tabular ${c} mt-0.5">${esc(v)}</div></div>`
+      ).join('');
+    }
+
+    const TABS = [
+      ['kyb', 'Merchant KYB'],
+      ['listings', 'Listing Moderation'],
+      ['localities', 'Cities & Localities'],
+      ['disputes', 'Disputes & Fraud'],
+      ['config', 'Fees & Feature Flags'],
+      ['audit', 'Immutable Audit Log'],
+    ];
+
+    function renderTabs() {
+      document.getElementById('adminTabs').innerHTML = TABS.map(([k, lbl]) =>
+        `<button data-tab="${k}" class="min-h-[38px] px-3.5 rounded-xl cursor-pointer transition-colors ${currentTab === k ? 'bg-[#1458DD] text-white' : 'text-[#475569] hover:bg-[#EFF5FF]'}">${esc(lbl)}</button>`
+      ).join('');
+      document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { currentTab = b.dataset.tab; renderTabs(); renderTab(); });
+    }
+
+    function renderTab() {
+      const box = document.getElementById('tabBody');
+      if (currentTab === 'kyb') {
+        box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 overflow-x-auto"><table class="w-full text-left text-xs min-w-[680px]"><thead><tr class="border-b border-[#E2E8F0] text-[#64748B] uppercase text-[11px]"><th class="py-2 pr-3">Business</th><th class="py-2 pr-3">Locality</th><th class="py-2 pr-3">Capabilities</th><th class="py-2 pr-3">KYB</th><th class="py-2">Actions</th></tr></thead><tbody class="divide-y divide-[#F1F5F9]">` +
+          overview.businesses.map(b => `<tr><td class="py-3 pr-3 font-bold">${esc(b.displayName)}<div class="text-[11px] font-normal text-[#64748B]">${esc(b.id)}</div></td><td class="py-3 pr-3 uppercase font-semibold">${esc(b.localityId)}</td><td class="py-3 pr-3 text-[11px] text-[#475569]">${esc(b.capabilities.join(', '))}</td><td class="py-3 pr-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${b.kybStatus === 'verified' ? 'bg-[#ECFDF5] text-[#16865B]' : b.kybStatus === 'pending' ? 'bg-[#FFF3D1] text-[#172033]' : 'bg-[#FEF2F2] text-[#C93636]'}">${esc(b.kybStatus)}</span></td><td class="py-3 flex gap-1.5"><button data-kyb="${esc(b.id)}:verified" class="px-2.5 py-1 rounded bg-[#16865B] text-white font-bold cursor-pointer">Verify</button><button data-kyb="${esc(b.id)}:rejected" class="px-2.5 py-1 rounded bg-[#C93636] text-white font-bold cursor-pointer">Reject</button><button data-kyb="${esc(b.id)}:suspended" class="px-2.5 py-1 rounded bg-[#F1F5F9] text-[#172033] font-bold cursor-pointer">Suspend</button></td></tr>`).join('') +
+          `</tbody></table></div>`;
+        box.querySelectorAll('[data-kyb]').forEach(btn => btn.onclick = async () => {
+          const [id, st] = btn.dataset.kyb.split(':');
+          await api(`/admin/merchants/${id}/kyb`, { method: 'POST', body: JSON.stringify({ kybStatus: st }) });
+          toast(`Merchant ${id} → ${st}`);
+          await loadAll();
+        });
+      } else if (currentTab === 'listings') {
+        box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 overflow-x-auto"><table class="w-full text-left text-xs min-w-[680px]"><thead><tr class="border-b border-[#E2E8F0] text-[#64748B] uppercase text-[11px]"><th class="py-2 pr-3">Listing</th><th class="py-2 pr-3">Area</th><th class="py-2 pr-3">Public Price</th><th class="py-2 pr-3">Qty</th><th class="py-2 pr-3">Status</th><th class="py-2">Actions</th></tr></thead><tbody class="divide-y divide-[#F1F5F9]">` +
+          overview.listings.map(l => `<tr><td class="py-3 pr-3 font-bold">${esc(l.title)}<div class="text-[11px] font-normal text-[#64748B]">${esc(l.conditionGrade)} • ${esc(l.id)}</div></td><td class="py-3 pr-3 uppercase">${esc(l.localityId)}</td><td class="py-3 pr-3 tabular font-bold">₹${(l.publicPricePaise / 100).toLocaleString('en-IN')}</td><td class="py-3 pr-3 tabular">${esc(l.availableQty)}</td><td class="py-3 pr-3 uppercase font-bold text-[#1458DD]">${esc(l.moderationStatus)}</td><td class="py-3 flex gap-1.5"><button data-mod="${esc(l.id)}:approved" class="px-2.5 py-1 rounded bg-[#16865B] text-white font-bold cursor-pointer">Approve</button><button data-mod="${esc(l.id)}:paused" class="px-2.5 py-1 rounded bg-[#EFF5FF] text-[#1458DD] font-bold cursor-pointer">Pause</button><button data-mod="${esc(l.id)}:rejected" class="px-2.5 py-1 rounded bg-[#C93636] text-white font-bold cursor-pointer">Reject</button></td></tr>`).join('') +
+          `</tbody></table></div>`;
+        box.querySelectorAll('[data-mod]').forEach(btn => btn.onclick = async () => {
+          const [id, st] = btn.dataset.mod.split(':');
+          await api(`/admin/listings/${id}/moderate`, { method: 'POST', body: JSON.stringify({ moderationStatus: st }) });
+          toast(`Listing ${id} → ${st}`);
+          await loadAll();
+        });
+      } else if (currentTab === 'localities') {
+        box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
+          <form id="locForm" class="grid sm:grid-cols-4 gap-2 text-xs">
+            <input id="locId" required placeholder="id (e.g. navsari)" class="h-10 px-3 rounded-xl border border-[#CBD5E1]" />
+            <input id="locCity" required placeholder="City (e.g. Navsari)" class="h-10 px-3 rounded-xl border border-[#CBD5E1]" />
+            <input id="locZone" required placeholder="Zone (e.g. Central)" class="h-10 px-3 rounded-xl border border-[#CBD5E1]" />
+            <button type="submit" class="h-10 rounded-xl bg-[#1458DD] text-white font-bold cursor-pointer">Add / Update Locality</button>
+          </form>
+          <div class="grid sm:grid-cols-3 gap-3 text-xs">${overview.localities.map(l => `<div class="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-3"><div class="font-extrabold">${esc(l.zone)}, ${esc(l.city)}</div><div class="text-[#64748B] mt-0.5">ID: ${esc(l.id)} • C2B Radius: ${esc(l.c2bRadiusKm)} km</div></div>`).join('')}</div>
+        </div>`;
+        document.getElementById('locForm').onsubmit = async (e) => {
+          e.preventDefault();
+          await api('/admin/localities', { method: 'POST', body: JSON.stringify({ id: locId.value, city: locCity.value, zone: locZone.value }) });
+          toast('Locality updated');
+          await loadAll();
+        };
+      } else if (currentTab === 'disputes') {
+        box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-2.5 text-xs">${overview.disputes.map(d => `<div class="rounded-xl border border-[#E2E8F0] p-3.5 flex flex-wrap items-center justify-between gap-3"><div><div class="font-extrabold">${esc(d.id)} • ${esc(d.entityType)} (${esc(d.entityId)})</div><div class="text-[#475569] mt-0.5">${esc(d.reason)}</div></div><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-[#FFF3D1] text-[10px] font-bold uppercase">${esc(d.status)}</span>${d.status !== 'resolved' ? `<button data-dsp="${esc(d.id)}" class="px-3 py-1 rounded bg-[#16865B] text-white font-bold cursor-pointer">Resolve</button>` : ''}</div></div>`).join('')}</div>`;
+        box.querySelectorAll('[data-dsp]').forEach(btn => btn.onclick = async () => {
+          await api(`/admin/disputes/${btn.dataset.dsp}`, { method: 'POST', body: JSON.stringify({ status: 'resolved', resolutionNote: 'Reviewed by Founder Ops' }) });
+          toast(`Dispute ${btn.dataset.dsp} resolved`);
+          await loadAll();
+        });
+      } else if (currentTab === 'config') {
+        const c = overview.commercialConfig;
+        box.innerHTML = `<form id="cfgForm" class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 text-xs">
+          <div class="grid sm:grid-cols-3 gap-3">
+            <label class="space-y-1"><span class="font-bold">New Phone Fee (₹)</span><input id="cfgFee" type="number" value="${c.newPhoneCommissionPaise / 100}" class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-bold tabular" /></label>
+            <label class="space-y-1"><span class="font-bold">10-Listing Pack (₹)</span><input id="cfgPack" type="number" value="${c.listingPack10Paise / 100}" class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-bold tabular" /></label>
+            <label class="space-y-1"><span class="font-bold">Tech Plan Min (₹/mo)</span><input id="cfgTech" type="number" value="${c.technicianMonthlyMinPaise / 100}" class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-bold tabular" /></label>
+          </div>
+          <div class="space-y-2"><div class="font-extrabold">Feature Flags</div><div class="grid sm:grid-cols-2 gap-2">${Object.entries(c.featureFlags).map(([k, v]) => `<label class="flex items-center justify-between rounded-xl border border-[#E2E8F0] px-3 py-2"><span>${esc(k)}</span><input type="checkbox" data-flag="${esc(k)}" ${v ? 'checked' : ''} class="w-4 h-4 accent-[#1458DD]" /></label>`).join('')}</div></div>
+          <button type="submit" class="min-h-[42px] px-5 rounded-xl bg-[#1458DD] text-white font-extrabold cursor-pointer">Save Authoritative Config</button>
+        </form>`;
+        document.getElementById('cfgForm').onsubmit = async (e) => {
+          e.preventDefault();
+          const flags = {};
+          box.querySelectorAll('[data-flag]').forEach(cb => flags[cb.dataset.flag] = cb.checked);
+          await api('/admin/config', { method: 'PUT', body: JSON.stringify({ newPhoneCommissionPaise: Number(cfgFee.value) * 100, listingPack10Paise: Number(cfgPack.value) * 100, technicianMonthlyMinPaise: Number(cfgTech.value) * 100, featureFlags: flags }) });
+          toast('Commercial config saved & audited');
+          await loadAll();
+        };
+      } else if (currentTab === 'audit') {
+        box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 overflow-x-auto"><table class="w-full text-left text-xs min-w-[700px]"><thead><tr class="border-b border-[#E2E8F0] text-[#64748B] uppercase text-[11px]"><th class="py-2 pr-3">#</th><th class="py-2 pr-3">Time</th><th class="py-2 pr-3">Actor</th><th class="py-2 pr-3">Action</th><th class="py-2 pr-3">Entity</th><th class="py-2">Detail</th></tr></thead><tbody class="divide-y divide-[#F1F5F9]">` +
+          audits.map(a => `<tr><td class="py-2 pr-3 font-mono">${esc(a.id)}</td><td class="py-2 pr-3 tabular text-[#64748B]">${esc(a.at.slice(11, 19))}</td><td class="py-2 pr-3 font-semibold">${esc(a.actorRole)}</td><td class="py-2 pr-3 font-mono font-bold text-[#1458DD]">${esc(a.action)}</td><td class="py-2 pr-3">${esc(a.entityType)}:${esc(a.entityId)}</td><td class="py-2 text-[#475569] font-mono text-[11px]">${esc(JSON.stringify(a.detail))}</td></tr>`).join('') +
+          `</tbody></table></div>`;
+      }
+    }
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      apiBase = document.getElementById('apiBaseInput').value.trim().replace(/\/$/, '');
+      const err = document.getElementById('loginErr');
+      err.classList.add('hidden');
+      try {
+        const res = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: emailInput.value, password: passInput.value }) });
+        if (!res.user.isPlatformAdmin) throw new Error('Access denied: platform admin account required.');
+        token = res.token;
+        document.getElementById('adminIdentity').textContent = `${res.user.fullName} • ${res.user.email}`;
+        document.getElementById('authGate').classList.add('hidden');
+        document.getElementById('consoleApp').classList.remove('hidden');
+        await loadAll();
+      } catch (ex) {
+        err.textContent = ex.message;
+        err.classList.remove('hidden');
+      }
+    };
+    document.getElementById('refreshBtn').onclick = () => loadAll().then(() => toast('Refreshed'));
+    document.getElementById('logoutBtn').onclick = () => { token = null; document.getElementById('consoleApp').classList.add('hidden'); document.getElementById('authGate').classList.remove('hidden'); };
+  </script>
+</body>
+</html>
