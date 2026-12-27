@@ -50,8 +50,9 @@
         </label>
         <div id="loginErr" class="hidden text-xs font-semibold text-[#C93636] bg-[#FEF2F2] border border-[#FECACA] rounded-xl p-2.5"></div>
         <button type="submit" class="w-full min-h-[44px] rounded-xl bg-[#1458DD] hover:bg-[#103FA3] text-white text-sm font-extrabold cursor-pointer">Sign In to Operations Console</button>
+        <button id="demoPreviewBtn" type="button" class="w-full min-h-[42px] rounded-xl bg-[#EFF5FF] border border-[#DCE8FF] hover:bg-[#DCE8FF] text-[#103FA3] text-xs font-extrabold cursor-pointer">Open Interactive Demo Preview (No Backend Required)</button>
       </form>
-      <div class="text-[11px] text-[#64748B] text-center">Synthetic demo credentials prefilled for local dev only. Never expose this console publicly without SSO + MFA.</div>
+      <div class="text-[11px] text-[#64748B] text-center">Synthetic demo data only. Never deploy a live production admin publicly without SSO, MFA &amp; a private backend.</div>
     </div>
   </div>
 
@@ -91,9 +92,44 @@
     const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     let apiBase = 'http://localhost:4000/api/v1';
     let token = null;
+    let demoMode = false;
     let currentTab = 'kyb';
     let overview = null;
     let audits = [];
+
+    const DEMO_STATE = {
+      businesses: [
+        { id: 'biz-retail-1', displayName: 'Gunjan Mobile Hub (Demo)', localityId: 'gunjan', capabilities: ['sell_new', 'sell_used', 'buy_used_c2b', 'buy_wholesale'], kybStatus: 'verified' },
+        { id: 'biz-whole-1', displayName: 'Silvassa Telecom Distributors (Demo)', localityId: 'silvassa', capabilities: ['sell_wholesale', 'buy_wholesale'], kybStatus: 'verified' },
+        { id: 'biz-repair-1', displayName: 'Chala Precision Repair (Demo)', localityId: 'chala', capabilities: ['repair_services', 'source_spare_parts'], kybStatus: 'pending' },
+      ],
+      listings: [
+        { id: 'lst-1', title: 'Apple iPhone 16 (128GB Black)', conditionGrade: 'New', localityId: 'gunjan', publicPricePaise: 7190000, availableQty: 1, moderationStatus: 'approved' },
+        { id: 'lst-2', title: 'Samsung Galaxy S25 (256GB Silver)', conditionGrade: 'New', localityId: 'gunjan', publicPricePaise: 7899000, availableQty: 2, moderationStatus: 'approved' },
+      ],
+      localities: [
+        { id: 'gunjan', city: 'Vapi', zone: 'Gunjan', c2bRadiusKm: 25 },
+        { id: 'chala', city: 'Vapi', zone: 'Chala', c2bRadiusKm: 25 },
+        { id: 'gidc', city: 'Vapi', zone: 'GIDC', c2bRadiusKm: 25 },
+        { id: 'daman', city: 'Daman', zone: 'Nani Daman', c2bRadiusKm: 30 },
+        { id: 'silvassa', city: 'Silvassa', zone: 'Main Road', c2bRadiusKm: 30 },
+        { id: 'valsad', city: 'Valsad', zone: 'Station Road', c2bRadiusKm: 35 },
+      ],
+      disputes: [
+        { id: 'dsp-1', entityType: 'reservation', entityId: 'VM-DEMO-1', reason: 'Demo sample: shop requested different color at counter', status: 'open' },
+      ],
+      commercialConfig: {
+        newPhoneCommissionPaise: 19900, listingPack10Paise: 99900, technicianMonthlyMinPaise: 49900,
+        featureFlags: { c2bBlindBidding: true, b2bWholesaleSlabs: true, repairMaskedIvr: true, adsSelfServePrototype: true, livePaymentsEnabled: false },
+      },
+      auditLogs: [
+        { id: 1, at: new Date().toISOString(), actorRole: 'system', action: 'DEMO_PREVIEW_INIT', entityType: 'system', entityId: 'browser-sandbox', detail: { mode: 'synthetic-demo' } },
+      ],
+    };
+
+    function addDemoAudit(action, entityType, entityId, detail) {
+      DEMO_STATE.auditLogs.unshift({ id: DEMO_STATE.auditLogs.length + 1, at: new Date().toISOString(), actorRole: 'platform_admin (demo)', action, entityType, entityId, detail });
+    }
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -103,6 +139,52 @@
     }
 
     async function api(path, opts = {}) {
+      if (demoMode) {
+        const m = opts.method || 'GET';
+        const body = opts.body ? JSON.parse(opts.body) : {};
+        if (path === '/admin/overview') {
+          return {
+            ...DEMO_STATE,
+            metrics: {
+              totalBusinesses: DEMO_STATE.businesses.length,
+              pendingKyb: DEMO_STATE.businesses.filter(b => b.kybStatus === 'pending').length,
+              activeB2CListings: DEMO_STATE.listings.filter(l => l.moderationStatus === 'approved').length,
+              openDisputes: DEMO_STATE.disputes.filter(d => d.status === 'open').length,
+              totalB2BOrders: 0,
+              auditCount: DEMO_STATE.auditLogs.length,
+            },
+          };
+        }
+        if (path === '/admin/audit') return DEMO_STATE.auditLogs;
+        const kybM = path.match(/^\/admin\/merchants\/([^/]+)\/kyb$/);
+        if (kybM && m === 'POST') {
+          const b = DEMO_STATE.businesses.find(x => x.id === kybM[1]);
+          if (b) { b.kybStatus = body.kybStatus; addDemoAudit('ADMIN_KYB_UPDATE', 'business', b.id, { kybStatus: body.kybStatus }); }
+          return b;
+        }
+        const modM = path.match(/^\/admin\/listings\/([^/]+)\/moderate$/);
+        if (modM && m === 'POST') {
+          const l = DEMO_STATE.listings.find(x => x.id === modM[1]);
+          if (l) { l.moderationStatus = body.moderationStatus; addDemoAudit('ADMIN_LISTING_MODERATE', 'b2c_listing', l.id, { moderationStatus: body.moderationStatus }); }
+          return l;
+        }
+        if (path === '/admin/localities' && m === 'POST') {
+          DEMO_STATE.localities.push({ id: body.id, city: body.city, zone: body.zone, c2bRadiusKm: 25 });
+          addDemoAudit('ADMIN_LOCALITY_UPSERT', 'locality', body.id, body);
+          return DEMO_STATE.localities;
+        }
+        const dspM = path.match(/^\/admin\/disputes\/([^/]+)$/);
+        if (dspM && m === 'POST') {
+          const d = DEMO_STATE.disputes.find(x => x.id === dspM[1]);
+          if (d) { d.status = body.status; addDemoAudit('ADMIN_DISPUTE_UPDATE', 'dispute', d.id, body); }
+          return d;
+        }
+        if (path === '/admin/config' && m === 'PUT') {
+          Object.assign(DEMO_STATE.commercialConfig, body);
+          addDemoAudit('ADMIN_CONFIG_UPDATE', 'commercial_config', 'global', body);
+          return DEMO_STATE.commercialConfig;
+        }
+      }
       const res = await fetch(`${apiBase}${path}`, {
         ...opts,
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(opts.headers || {}) },
@@ -240,8 +322,16 @@
         err.classList.remove('hidden');
       }
     };
+    document.getElementById('demoPreviewBtn').onclick = async () => {
+      demoMode = true;
+      document.getElementById('adminIdentity').textContent = 'Demo Preview Mode • Synthetic Browser Data (No Live Backend)';
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('consoleApp').classList.remove('hidden');
+      await loadAll();
+      toast('Opened Interactive Demo Preview');
+    };
     document.getElementById('refreshBtn').onclick = () => loadAll().then(() => toast('Refreshed'));
-    document.getElementById('logoutBtn').onclick = () => { token = null; document.getElementById('consoleApp').classList.add('hidden'); document.getElementById('authGate').classList.remove('hidden'); };
+    document.getElementById('logoutBtn').onclick = () => { token = null; demoMode = false; document.getElementById('consoleApp').classList.add('hidden'); document.getElementById('authGate').classList.remove('hidden'); };
   </script>
 </body>
 </html>
