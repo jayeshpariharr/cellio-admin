@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#15243B" />
-  <title>Cellio Admin — Internal Operations Console</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/cellio-icon.svg" />
+  <title>Cellio Admin — Operations Control Room</title>
+  <link rel="icon" type="image/png" href="./assets/Cellio_Symbol_Transparent.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -20,184 +20,241 @@
   <div id="authGate" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#15243B] via-[#103FA3] to-[#15243B]">
     <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-5">
       <div class="flex items-center justify-between gap-3">
-        <img src="./assets/cellio-wordmark.png" alt="cellio" class="h-8 w-auto object-contain" />
-        <span class="px-2.5 py-1 rounded-full bg-[#15243B] text-[#FFB800] text-[10px] font-extrabold uppercase tracking-wider">Founder Control</span>
+        <img src="./assets/Cellio_Logo_Transparent.png" alt="cellio" class="h-8 w-auto object-contain" />
+        <span class="px-2.5 py-1 rounded-full bg-[#15243B] text-[#FFB800] text-[10px] font-extrabold uppercase tracking-wider">Admin Only</span>
       </div>
-      <div class="space-y-1.5">
+      <div class="space-y-1">
         <h1 class="text-xl font-extrabold text-[#172033]">Cellio Admin — Control Room</h1>
-        <p class="text-xs text-[#475569] leading-relaxed">
-          Ye <strong>sirf aapke (founder &amp; Cellio team)</strong> ke liye hai — shop owners aur customers ko ye nahi dikhta. Yahan se aap:
-        </p>
-        <ul class="text-xs text-[#334155] space-y-1 pt-1">
-          <li>• Nayi dukaanon ka <strong>KYB verify / reject</strong> karte ho</li>
-          <li>• Galat ya fake <strong>listings pause / remove</strong> karte ho</li>
-          <li>• <strong>Cities &amp; areas</strong> (Vapi, Daman, Silvassa, Valsad) manage karte ho</li>
-          <li>• <strong>Commission fees</strong> (₹199, ₹999 pack, ₹499 tech plan) set karte ho</li>
-          <li>• Customer <strong>disputes</strong> aur poora <strong>audit history</strong> dekhte ho</li>
-        </ul>
+        <p class="text-xs text-[#475569]">Internal founder &amp; operations console covering all 32 marketplace modules.</p>
       </div>
 
-      <button id="demoPreviewBtn" type="button" class="w-full min-h-[48px] rounded-xl bg-[#1458DD] hover:bg-[#103FA3] text-white text-sm font-extrabold cursor-pointer shadow-md">
-        Enter Control Room (Interactive Demo) →
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <label class="space-y-1">
+          <span class="font-bold text-[#334155]">Environment</span>
+          <select id="envSelect" class="w-full h-9 px-2.5 rounded-lg border border-[#CBD5E1] bg-white font-semibold">
+            <option value="development">Development (localhost:4000)</option>
+            <option value="demo">Demo (Isolated Browser Data)</option>
+            <option value="staging">Staging</option>
+            <option value="production">Production</option>
+          </select>
+        </label>
+        <label class="space-y-1">
+          <span class="font-bold text-[#334155]">API Base URL</span>
+          <input id="apiBaseInput" type="url" value="http://localhost:4000/api/v1" class="w-full h-9 px-2.5 rounded-lg border border-[#CBD5E1] font-mono text-[11px]" />
+        </label>
+      </div>
+
+      <form id="loginForm" class="space-y-2.5 text-xs">
+        <label class="block space-y-1">
+          <span class="font-bold text-[#334155]">Admin Email</span>
+          <input id="emailInput" type="email" value="admin@cellio.demo" required class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-semibold" />
+        </label>
+        <label class="block space-y-1">
+          <span class="font-bold text-[#334155]">Password</span>
+          <input id="passInput" type="password" value="CellioDemo!2026" required class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-semibold" />
+        </label>
+        <div id="loginErr" class="hidden text-[11px] font-semibold text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-xl p-2.5"></div>
+        <button type="submit" class="w-full min-h-[44px] rounded-xl bg-[#1458DD] hover:bg-[#103FA3] text-white text-sm font-extrabold cursor-pointer">Sign In to Live Control Room →</button>
+      </form>
+
+      <button id="demoPreviewBtn" type="button" class="w-full min-h-[40px] rounded-xl bg-[#EFF5FF] hover:bg-[#DCE8FF] text-[#103FA3] text-xs font-extrabold cursor-pointer">
+        Open Isolated Demo Workspace
       </button>
-
-      <details class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFD] p-3 text-xs">
-        <summary class="font-bold text-[#475569] cursor-pointer">Advanced: Connect Live Backend Server (Optional)</summary>
-        <form id="loginForm" class="space-y-2.5 mt-3">
-          <label class="block space-y-1">
-            <span class="font-bold text-[#334155]">API Base URL</span>
-            <input id="apiBaseInput" type="url" value="http://localhost:4000/api/v1" class="w-full h-9 px-3 rounded-lg bg-white border border-[#CBD5E1] font-mono text-[11px]" />
-          </label>
-          <label class="block space-y-1">
-            <span class="font-bold text-[#334155]">Admin Email</span>
-            <input id="emailInput" type="email" value="admin@cellio.demo" class="w-full h-9 px-3 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold" />
-          </label>
-          <label class="block space-y-1">
-            <span class="font-bold text-[#334155]">Password</span>
-            <input id="passInput" type="password" value="CellioDemo!2026" class="w-full h-9 px-3 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold" />
-          </label>
-          <div id="loginErr" class="hidden text-[11px] font-semibold text-[#92400E] bg-[#FFF3D1] border border-[#F3DCA0] rounded-lg p-2"></div>
-          <button type="submit" class="w-full min-h-[38px] rounded-lg bg-[#15243B] text-white text-xs font-bold cursor-pointer">Connect Live API</button>
-        </form>
-      </details>
-
-      <div class="text-[11px] text-[#64748B] text-center">Synthetic demo data only • Live production admin requires SSO &amp; private backend</div>
     </div>
   </div>
 
   <!-- MAIN CONSOLE -->
   <div id="consoleApp" class="hidden min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 bg-[#15243B] text-white border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="./assets/cellio-icon.png" alt="cellio" class="h-8 w-8 rounded-lg object-contain bg-white p-0.5 shrink-0" />
+          <button id="sidebarToggle" type="button" class="lg:hidden px-2 py-1.5 rounded-lg bg-white/10 text-xs font-bold">☰</button>
+          <div class="bg-white rounded-lg px-2 py-1 shrink-0">
+            <img src="./assets/Cellio_Symbol_Transparent.png" alt="cellio" class="h-6 w-auto object-contain" />
+          </div>
           <div class="leading-tight min-w-0">
-            <div class="text-sm font-extrabold flex items-center gap-1.5 whitespace-nowrap">Cellio Admin <span id="modeBadge" class="px-1.5 py-0.5 rounded bg-[#FFB800] text-[#172033] text-[9px] font-extrabold uppercase">Demo</span></div>
+            <div class="text-sm font-extrabold flex items-center gap-2">
+              Cellio Admin
+              <span id="modeBadge" class="px-2 py-0.5 rounded bg-[#FFB800] text-[#172033] text-[10px] font-extrabold uppercase">DEV</span>
+            </div>
             <div class="text-[11px] text-slate-300 truncate" id="adminIdentity">Founder Control Room</div>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="refreshBtn" type="button" class="min-h-[36px] px-2.5 sm:px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">↻<span class="hidden sm:inline"> Refresh</span></button>
-          <button id="logoutBtn" type="button" class="min-h-[36px] px-2.5 sm:px-3 rounded-lg bg-[#C93636] text-xs font-bold cursor-pointer">Exit</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="refreshBtn" type="button" class="min-h-[36px] px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">↻ Refresh</button>
+          <button id="logoutBtn" type="button" class="min-h-[36px] px-3 rounded-lg bg-[#C93636] text-xs font-bold cursor-pointer">Sign Out</button>
         </div>
       </div>
     </header>
 
-    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
-      <div id="demoNotice" class="rounded-2xl bg-[#FFF3D1] border border-[#F3DCA0] px-4 py-3 text-xs text-[#172033] flex flex-wrap items-center justify-between gap-2">
-        <span><strong>Interactive Demo Mode:</strong> Aap sabhi buttons (Verify, Approve, Pause, Resolve, Fee Update) test kar sakte ho — changes instant update honge aur <strong>Audit Log</strong> mein record honge.</span>
-        <button id="resetDemoBtn" type="button" class="px-3 py-1 rounded-lg bg-white border border-[#F3DCA0] text-[11px] font-bold cursor-pointer">Reset Demo</button>
-      </div>
+    <div class="flex flex-1 min-h-0">
+      <!-- SIDEBAR -->
+      <aside id="sidebar" class="hidden lg:block w-64 shrink-0 bg-white border-r border-[#E2E8F0] p-3 overflow-y-auto max-h-[calc(100vh-4rem)] sticky top-16 space-y-4 text-xs"></aside>
 
-      <div id="kpiRow" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
-      <nav id="adminTabs" class="flex flex-wrap gap-1.5 bg-white border border-[#E2E8F0] rounded-2xl p-1.5 text-xs font-bold"></nav>
-      <div id="tabBody" class="space-y-4"></div>
+      <!-- MAIN CONTENT -->
+      <main class="flex-1 min-w-0 p-4 sm:p-6 space-y-5">
+        <div id="liveErrBanner" class="hidden rounded-2xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 text-xs text-[#991B1B] flex flex-wrap items-center justify-between gap-2"></div>
+        <div id="demoNotice" class="hidden rounded-2xl bg-[#FFF3D1] border border-[#F3DCA0] px-4 py-2.5 text-xs text-[#172033] flex flex-wrap items-center justify-between gap-2">
+          <span><strong>Isolated Demo Mode:</strong> Changes stay inside browser memory. Switch to <em>Development</em> on sign-in to connect to the live backend.</span>
+          <button id="resetDemoBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-[#F3DCA0] text-[11px] font-bold cursor-pointer">Reset Demo</button>
+        </div>
+        <div id="kpiRow" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+        <div id="moduleBody" class="space-y-4"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- DETAIL DRAWER MODAL -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
+        <h3 id="detailModalTitle" class="text-sm font-extrabold text-[#172033]">Record Detail</h3>
+        <button id="closeDetailModal" type="button" class="px-3 py-1 rounded-lg border border-[#CBD5E1] text-xs font-bold cursor-pointer">Close</button>
+      </div>
+      <pre id="detailModalBody" class="p-5 overflow-auto text-[11px] bg-[#F8FAFD] font-mono text-[#172033] m-0"></pre>
     </div>
   </div>
 
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#15243B] text-white text-xs font-semibold shadow-2xl"></div>
 
   <script>
-    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    let apiBase = 'http://localhost:4000/api/v1';
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const ENV_URLS = { demo: '', development: 'http://localhost:4000/api/v1', staging: 'https://staging-api.cellio.example/api/v1', production: 'https://api.cellio.example/api/v1' };
+
+    const MODULE_GROUPS = [
+      { title: 'Overview', items: [
+        { id: 'dashboard', label: 'Executive Dashboard' },
+        { id: 'analytics', label: 'Analytics' },
+      ]},
+      { title: 'Users & Partners', items: [
+        { id: 'customers', label: 'Customers' },
+        { id: 'businesses', label: 'Businesses' },
+        { id: 'kyb', label: 'Business Verification (KYB)' },
+        { id: 'inspection_partners', label: 'Inspection Partners' },
+        { id: 'staff', label: 'Staff & Permissions' },
+      ]},
+      { title: 'Catalogue & Specs', items: [
+        { id: 'catalogue', label: 'Product Catalogue' },
+        { id: 'brands', label: 'Brands' },
+        { id: 'categories', label: 'Categories' },
+        { id: 'specs', label: 'Device Specifications' },
+        { id: 'variants', label: 'Variant Management' },
+        { id: 'compatibility', label: 'Spare Part Compatibility' },
+      ]},
+      { title: 'Marketplace', items: [
+        { id: 'listings', label: 'Listings' },
+        { id: 'inventory', label: 'Inventory Pool' },
+        { id: 'consumer_orders', label: 'Consumer Orders' },
+        { id: 'wholesale_orders', label: 'Wholesale Orders' },
+        { id: 'repick', label: 'RePick Devices' },
+        { id: 'quotations', label: 'Dealer Quotations (C2B)' },
+        { id: 'exchanges', label: 'Device Exchanges' },
+        { id: 'requirements', label: 'Find It For Me Requests' },
+      ]},
+      { title: 'Operations', items: [
+        { id: 'repairs', label: 'Repair Bookings' },
+        { id: 'complaints', label: 'Complaints & Disputes' },
+        { id: 'returns', label: 'Returns & Refunds' },
+        { id: 'notifications', label: 'Notifications' },
+      ]},
+      { title: 'Finance & Governance', items: [
+        { id: 'payments', label: 'Payments Ledger' },
+        { id: 'commissions', label: 'Commissions' },
+        { id: 'subscriptions', label: 'Subscriptions' },
+        { id: 'ranking', label: 'Ranking Weights' },
+        { id: 'localities', label: 'Cities & Areas' },
+        { id: 'flags', label: 'Feature Flags' },
+        { id: 'config', label: 'Platform Configuration' },
+        { id: 'audit', label: 'Audit Logs' },
+      ]},
+    ];
+
+    let env = 'development';
+    let apiBase = ENV_URLS.development;
     let token = null;
-    let demoMode = true;
-    let currentTab = 'kyb';
+    let demoMode = false;
+    let activeMod = 'dashboard';
     let overview = null;
-    let audits = [];
+    let modRows = [];
+    let searchQuery = '';
+    let page = 1;
+    const PAGE_SIZE = 10;
 
     function freshDemo() {
       return {
         businesses: [
-          { id: 'biz-retail-1', displayName: 'Gunjan Mobile Hub', localityId: 'gunjan', capabilities: ['New Phones', 'RePick', 'C2B Bidding', 'Wholesale Buy'], kybStatus: 'verified' },
-          { id: 'biz-whole-1', displayName: 'Silvassa Telecom Distributors', localityId: 'silvassa', capabilities: ['Wholesale Sell', 'Wholesale Buy'], kybStatus: 'verified' },
-          { id: 'biz-repair-1', displayName: 'Chala Precision Repair', localityId: 'chala', capabilities: ['Repair', 'Spare Parts'], kybStatus: 'pending' },
-          { id: 'biz-used-2', displayName: 'Daman RePick Corner', localityId: 'daman', capabilities: ['RePick', 'C2B Bidding'], kybStatus: 'pending' },
+          { id: 'biz-retail-1', displayName: 'Gunjan Mobile Hub (Demo)', localityId: 'gunjan', capabilities: ['sell_new', 'sell_used', 'buy_used_c2b', 'buy_wholesale'], kybStatus: 'verified' },
+          { id: 'biz-whole-1', displayName: 'Silvassa Telecom (Demo)', localityId: 'silvassa', capabilities: ['sell_wholesale', 'buy_wholesale'], kybStatus: 'verified' },
+          { id: 'biz-repair-1', displayName: 'Chala Precision Repair (Demo)', localityId: 'chala', capabilities: ['repair_services', 'source_spare_parts'], kybStatus: 'pending' },
+          { id: 'biz-dealer-1', displayName: 'Daman RePick Dealer (Demo)', localityId: 'daman', capabilities: ['sell_used', 'buy_used_c2b'], kybStatus: 'verified' },
         ],
         listings: [
-          { id: 'lst-1', title: 'Apple iPhone 16 (128GB Black)', conditionGrade: 'New', localityId: 'gunjan', publicPricePaise: 7190000, availableQty: 3, moderationStatus: 'approved' },
+          { id: 'lst-1', title: 'Apple iPhone 16 (128GB Black)', conditionGrade: 'New', localityId: 'gunjan', publicPricePaise: 7190000, availableQty: 1, moderationStatus: 'approved' },
           { id: 'lst-2', title: 'Samsung Galaxy S25 (256GB Silver)', conditionGrade: 'New', localityId: 'gunjan', publicPricePaise: 7899000, availableQty: 2, moderationStatus: 'approved' },
-          { id: 'lst-3', title: 'Apple iPhone 13 (128GB, Battery 84%)', conditionGrade: 'RePick Everyday', localityId: 'chala', publicPricePaise: 2750000, availableQty: 1, moderationStatus: 'pending' },
-          { id: 'lst-4', title: 'iQOO 15 (12/256GB Alpha)', conditionGrade: 'New', localityId: 'gidc', publicPricePaise: 6899000, availableQty: 4, moderationStatus: 'approved' },
         ],
         localities: [
+          { id: 'heena_arcade', city: 'Vapi', zone: 'Heena Arcade', c2bRadiusKm: 25 },
+          { id: 'char_rasta', city: 'Vapi', zone: 'Char Rasta', c2bRadiusKm: 25 },
           { id: 'gunjan', city: 'Vapi', zone: 'Gunjan', c2bRadiusKm: 25 },
           { id: 'chala', city: 'Vapi', zone: 'Chala', c2bRadiusKm: 25 },
           { id: 'gidc', city: 'Vapi', zone: 'GIDC', c2bRadiusKm: 25 },
           { id: 'daman', city: 'Daman', zone: 'Nani Daman', c2bRadiusKm: 30 },
           { id: 'silvassa', city: 'Silvassa', zone: 'Main Road', c2bRadiusKm: 30 },
+          { id: 'pardi', city: 'Pardi', zone: 'Station Road', c2bRadiusKm: 25 },
           { id: 'valsad', city: 'Valsad', zone: 'Station Road', c2bRadiusKm: 35 },
+          { id: 'umbergaon', city: 'Umbergaon', zone: 'GIDC', c2bRadiusKm: 30 },
         ],
         disputes: [
-          { id: 'DSP-101', entityType: 'Reservation', entityId: 'VM-1042', reason: 'Customer reached counter — shop quoted ₹500 extra for different color.', status: 'open' },
-          { id: 'DSP-102', entityType: 'C2B Inspection', entityId: 'VM-S108', reason: 'Dealer reduced offer by ₹1,200 citing minor camera dust.', status: 'investigating' },
+          { id: 'dsp-1', entityType: 'reservation', entityId: 'VM-DEMO-1', reason: 'Color mismatch at counter (demo sample)', status: 'open' },
         ],
-        commercialConfig: {
-          newPhoneCommissionPaise: 19900, listingPack10Paise: 99900, technicianMonthlyMinPaise: 49900,
-          featureFlags: { c2bBlindBidding: true, b2bWholesaleSlabs: true, repairMaskedIvr: true, adsSelfServePrototype: true, livePaymentsEnabled: false },
-        },
-        auditLogs: [
-          { id: 1, at: new Date().toISOString(), actorRole: 'system', action: 'DEMO_READY', entityType: 'system', entityId: 'vapi-cluster', detail: { message: 'Cellio Control Room ready' } },
-        ],
+        rankingWeights: { price: 25, delivery: 15, reliability: 15, reviews: 10, benefits: 10, inventoryAccuracy: 10, cancellations: 5, distance: 5, fairExposure: 5 },
+        commercialConfig: { newPhoneCommissionPaise: 19900, listingPack10Paise: 99900, technicianMonthlyMinPaise: 49900, featureFlags: { c2bBlindBidding: true, b2bWholesaleSlabs: true, repairMaskedIvr: true, livePaymentsEnabled: false } },
+        auditLogs: [{ id: 1, at: new Date().toISOString(), actorRole: 'system', action: 'DEMO_INIT', entityType: 'system', entityId: 'demo', detail: {} }],
       };
     }
+    let DEMO = freshDemo();
 
-    let DEMO_STATE = freshDemo();
-    function addDemoAudit(action, entityType, entityId, detail) {
-      DEMO_STATE.auditLogs.unshift({ id: DEMO_STATE.auditLogs.length + 1, at: new Date().toISOString(), actorRole: 'founder_admin', action, entityType, entityId, detail });
-    }
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.classList.remove('hidden');
       setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
+    function showErrBanner(msg) {
+      const el = document.getElementById('liveErrBanner');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.innerHTML = `<span><strong>Live API Error:</strong> ${esc(msg)} (no silent fallback to demo data)</span><button type="button" onclick="loadCurrent()" class="px-3 py-1 rounded-lg bg-[#C93636] text-white font-bold cursor-pointer">Retry</button>`;
+      el.classList.remove('hidden');
+    }
+
     async function api(path, opts = {}) {
       if (demoMode) {
         const m = opts.method || 'GET';
         const body = opts.body ? JSON.parse(opts.body) : {};
-        if (path === '/admin/overview') {
-          return {
-            ...DEMO_STATE,
-            metrics: {
-              totalBusinesses: DEMO_STATE.businesses.length,
-              pendingKyb: DEMO_STATE.businesses.filter(b => b.kybStatus === 'pending').length,
-              activeB2CListings: DEMO_STATE.listings.filter(l => l.moderationStatus === 'approved').length,
-              openDisputes: DEMO_STATE.disputes.filter(d => d.status !== 'resolved').length,
-              totalB2BOrders: 14,
-              auditCount: DEMO_STATE.auditLogs.length,
-            },
-          };
+        if (path === '/admin/overview') return { ...DEMO, metrics: { totalBusinesses: DEMO.businesses.length, pendingKyb: DEMO.businesses.filter(b => b.kybStatus === 'pending').length, activeB2CListings: DEMO.listings.filter(l => l.moderationStatus === 'approved').length, openDisputes: DEMO.disputes.filter(d => d.status !== 'resolved').length, totalB2BOrders: 0, auditCount: DEMO.auditLogs.length } };
+        if (path === '/admin/audit') return DEMO.auditLogs;
+        if (path.startsWith('/admin/module/')) {
+          const mod = path.split('/').pop();
+          if (mod === 'businesses' || mod === 'kyb') return DEMO.businesses;
+          if (mod === 'listings') return DEMO.listings;
+          if (mod === 'localities') return DEMO.localities;
+          if (mod === 'complaints') return DEMO.disputes;
+          if (mod === 'audit') return DEMO.auditLogs;
+          if (mod === 'ranking') return [DEMO.rankingWeights];
+          if (mod === 'flags') return Object.entries(DEMO.commercialConfig.featureFlags).map(([key, enabled]) => ({ id: key, key, enabled }));
+          if (mod === 'config') return [DEMO.commercialConfig];
+          return [];
         }
-        if (path === '/admin/audit') return DEMO_STATE.auditLogs;
         const kybM = path.match(/^\/admin\/merchants\/([^/]+)\/kyb$/);
-        if (kybM && m === 'POST') {
-          const b = DEMO_STATE.businesses.find(x => x.id === kybM[1]);
-          if (b) { b.kybStatus = body.kybStatus; addDemoAudit('ADMIN_KYB_UPDATE', 'business', b.id, { kybStatus: body.kybStatus }); }
-          return b;
-        }
-        const modM = path.match(/^\/admin\/listings\/([^/]+)\/moderate$/);
-        if (modM && m === 'POST') {
-          const l = DEMO_STATE.listings.find(x => x.id === modM[1]);
-          if (l) { l.moderationStatus = body.moderationStatus; addDemoAudit('ADMIN_LISTING_MODERATE', 'listing', l.id, { status: body.moderationStatus }); }
-          return l;
-        }
-        if (path === '/admin/localities' && m === 'POST') {
-          DEMO_STATE.localities.push({ id: body.id.toLowerCase(), city: body.city, zone: body.zone, c2bRadiusKm: 25 });
-          addDemoAudit('ADMIN_LOCALITY_ADD', 'locality', body.id, body);
-          return DEMO_STATE.localities;
-        }
+        if (kybM && m === 'POST') { const b = DEMO.businesses.find(x => x.id === kybM[1]); if (b) { b.kybStatus = body.kybStatus; DEMO.auditLogs.unshift({ id: DEMO.auditLogs.length + 1, at: new Date().toISOString(), actorRole: 'admin', action: 'ADMIN_KYB_UPDATE', entityType: 'business', entityId: b.id, detail: body }); } return b; }
+        if (path === '/admin/ranking-weights' && m === 'PUT') { DEMO.rankingWeights = body; return body; }
+        if (path === '/admin/localities' && m === 'POST') { DEMO.localities.push({ id: body.id, city: body.city, zone: body.zone, c2bRadiusKm: 25 }); return DEMO.localities; }
+        if (path === '/admin/config' && m === 'PUT') { Object.assign(DEMO.commercialConfig, body); return DEMO.commercialConfig; }
         const dspM = path.match(/^\/admin\/disputes\/([^/]+)$/);
-        if (dspM && m === 'POST') {
-          const d = DEMO_STATE.disputes.find(x => x.id === dspM[1]);
-          if (d) { d.status = body.status; addDemoAudit('ADMIN_DISPUTE_RESOLVE', 'dispute', d.id, body); }
-          return d;
-        }
-        if (path === '/admin/config' && m === 'PUT') {
-          Object.assign(DEMO_STATE.commercialConfig, body);
-          addDemoAudit('ADMIN_CONFIG_UPDATE', 'fees', 'global', body);
-          return DEMO_STATE.commercialConfig;
-        }
+        if (dspM && m === 'POST') { const d = DEMO.disputes.find(x => x.id === dspM[1]); if (d) d.status = body.status; return d; }
+        const modM = path.match(/^\/admin\/listings\/([^/]+)\/moderate$/);
+        if (modM && m === 'POST') { const l = DEMO.listings.find(x => x.id === modM[1]); if (l) l.moderationStatus = body.moderationStatus; return l; }
+        return [];
       }
       const res = await fetch(`${apiBase}${path}`, {
         ...opts,
@@ -208,10 +265,19 @@
       return json.data;
     }
 
-    async function loadAll() {
-      overview = await api('/admin/overview');
-      audits = await api('/admin/audit');
-      renderKpis(); renderTabs(); renderTab();
+    function renderSidebar() {
+      const sb = document.getElementById('sidebar');
+      sb.innerHTML = MODULE_GROUPS.map((g) => `
+        <div class="space-y-1">
+          <div class="px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">${esc(g.title)}</div>
+          ${g.items.map((it) => `
+            <button type="button" data-mod="${esc(it.id)}" class="w-full text-left px-2.5 py-2 rounded-lg font-semibold cursor-pointer transition ${activeMod === it.id ? 'bg-[#1458DD] text-white' : 'text-[#334155] hover:bg-[#EFF5FF]'}">${esc(it.label)}</button>
+          `).join('')}
+        </div>
+      `).join('');
+      sb.querySelectorAll('[data-mod]').forEach((b) => {
+        b.onclick = () => { activeMod = b.dataset.mod; searchQuery = ''; page = 1; renderSidebar(); loadCurrent(); };
+      });
     }
 
     function renderKpis() {
@@ -221,7 +287,7 @@
         ['Pending KYB', m.pendingKyb, 'text-[#B7791F]'],
         ['Live Listings', m.activeB2CListings, 'text-[#1458DD]'],
         ['Open Disputes', m.openDisputes, 'text-[#C93636]'],
-        ['B2B Orders', m.totalB2BOrders, 'text-[#16865B]'],
+        ['B2B Orders', m.totalB2BOrders ?? 0, 'text-[#16865B]'],
         ['Audit Events', m.auditCount, 'text-[#172033]'],
       ];
       document.getElementById('kpiRow').innerHTML = cards.map(([l, v, c]) =>
@@ -229,128 +295,159 @@
       ).join('');
     }
 
-    const TABS = [
-      ['kyb', '1. Merchant KYB'],
-      ['listings', '2. Listings'],
-      ['localities', '3. Cities & Areas'],
-      ['disputes', '4. Disputes'],
-      ['config', '5. Fees & Flags'],
-      ['audit', '6. Audit Log'],
-    ];
-
-    function renderTabs() {
-      document.getElementById('adminTabs').innerHTML = TABS.map(([k, lbl]) =>
-        `<button data-tab="${k}" class="min-h-[38px] px-3.5 rounded-xl cursor-pointer transition-colors ${currentTab === k ? 'bg-[#1458DD] text-white' : 'text-[#475569] hover:bg-[#EFF5FF]'}">${esc(lbl)}</button>`
-      ).join('');
-      document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { currentTab = b.dataset.tab; renderTabs(); renderTab(); });
+    function openDetailRecord(title, row) {
+      document.getElementById('detailModalTitle').textContent = title;
+      document.getElementById('detailModalBody').textContent = JSON.stringify(row, null, 2);
+      document.getElementById('detailModal').classList.remove('hidden');
     }
 
-    function renderTab() {
-      const box = document.getElementById('tabBody');
-      if (currentTab === 'kyb') {
-        box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3"><div class="text-xs text-[#475569]"><strong>Kaam:</strong> Nayi dukaan tab tak blind bidding ya public listing nahi kar sakti jab tak aap yahan se <strong>Verify</strong> na karein.</div><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[680px]"><thead><tr class="border-b border-[#E2E8F0] text-[#64748B] uppercase text-[11px]"><th class="py-2 pr-3">Shop / Workshop</th><th class="py-2 pr-3">Area</th><th class="py-2 pr-3">Enabled</th><th class="py-2 pr-3">KYB</th><th class="py-2">Actions</th></tr></thead><tbody class="divide-y divide-[#F1F5F9]">` +
-          overview.businesses.map(b => `<tr><td class="py-3 pr-3 font-bold">${esc(b.displayName)}<div class="text-[11px] font-normal text-[#64748B]">${esc(b.id)}</div></td><td class="py-3 pr-3 uppercase font-semibold">${esc(b.localityId)}</td><td class="py-3 pr-3 text-[11px] text-[#475569]">${esc(b.capabilities.join(', '))}</td><td class="py-3 pr-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${b.kybStatus === 'verified' ? 'bg-[#ECFDF5] text-[#16865B]' : b.kybStatus === 'pending' ? 'bg-[#FFF3D1] text-[#172033]' : 'bg-[#FEF2F2] text-[#C93636]'}">${esc(b.kybStatus)}</span></td><td class="py-3 flex gap-1.5"><button data-kyb="${esc(b.id)}:verified" class="px-2.5 py-1.5 rounded-lg bg-[#16865B] text-white font-bold cursor-pointer">Verify</button><button data-kyb="${esc(b.id)}:rejected" class="px-2.5 py-1.5 rounded-lg bg-[#C93636] text-white font-bold cursor-pointer">Reject</button><button data-kyb="${esc(b.id)}:suspended" class="px-2.5 py-1.5 rounded-lg bg-[#F1F5F9] text-[#172033] font-bold cursor-pointer">Suspend</button></td></tr>`).join('') +
-          `</tbody></table></div></div>`;
-        box.querySelectorAll('[data-kyb]').forEach(btn => btn.onclick = async () => {
-          const [id, st] = btn.dataset.kyb.split(':');
-          await api(`/admin/merchants/${id}/kyb`, { method: 'POST', body: JSON.stringify({ kybStatus: st }) });
-          toast(`Shop ${id} → ${st.toUpperCase()}`); await loadAll();
-        });
-      } else if (currentTab === 'listings') {
-        box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3"><div class="text-xs text-[#475569]"><strong>Kaam:</strong> Duplicate, fake ya wrong-price listings ko approve/pause/reject karein.</div><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[680px]"><thead><tr class="border-b border-[#E2E8F0] text-[#64748B] uppercase text-[11px]"><th class="py-2 pr-3">Product</th><th class="py-2 pr-3">Area</th><th class="py-2 pr-3">Public Price</th><th class="py-2 pr-3">Qty</th><th class="py-2 pr-3">Status</th><th class="py-2">Actions</th></tr></thead><tbody class="divide-y divide-[#F1F5F9]">` +
-          overview.listings.map(l => `<tr><td class="py-3 pr-3 font-bold">${esc(l.title)}<div class="text-[11px] font-normal text-[#64748B]">${esc(l.conditionGrade)}</div></td><td class="py-3 pr-3 uppercase">${esc(l.localityId)}</td><td class="py-3 pr-3 tabular font-bold">₹${(l.publicPricePaise / 100).toLocaleString('en-IN')}</td><td class="py-3 pr-3 tabular">${esc(l.availableQty)}</td><td class="py-3 pr-3 uppercase font-bold ${l.moderationStatus === 'approved' ? 'text-[#16865B]' : l.moderationStatus === 'pending' ? 'text-[#B7791F]' : 'text-[#C93636]'}">${esc(l.moderationStatus)}</td><td class="py-3 flex gap-1.5"><button data-mod="${esc(l.id)}:approved" class="px-2.5 py-1.5 rounded-lg bg-[#16865B] text-white font-bold cursor-pointer">Approve</button><button data-mod="${esc(l.id)}:paused" class="px-2.5 py-1.5 rounded-lg bg-[#EFF5FF] text-[#1458DD] font-bold cursor-pointer">Pause</button><button data-mod="${esc(l.id)}:rejected" class="px-2.5 py-1.5 rounded-lg bg-[#C93636] text-white font-bold cursor-pointer">Reject</button></td></tr>`).join('') +
-          `</tbody></table></div></div>`;
-        box.querySelectorAll('[data-mod]').forEach(btn => btn.onclick = async () => {
-          const [id, st] = btn.dataset.mod.split(':');
-          await api(`/admin/listings/${id}/moderate`, { method: 'POST', body: JSON.stringify({ moderationStatus: st }) });
-          toast(`Listing ${id} → ${st.toUpperCase()}`); await loadAll();
-        });
-      } else if (currentTab === 'localities') {
-        box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
-          <div class="text-xs text-[#475569]"><strong>Kaam:</strong> Jab Cellio Vapi se Navsari, Surat, ya Mumbai expand ho — naya city/area yahan se launch karein.</div>
-          <form id="locForm" class="grid sm:grid-cols-4 gap-2 text-xs">
-            <input id="locId" required placeholder="id (e.g. navsari)" class="h-10 px-3 rounded-xl border border-[#CBD5E1]" />
-            <input id="locCity" required placeholder="City (e.g. Navsari)" class="h-10 px-3 rounded-xl border border-[#CBD5E1]" />
-            <input id="locZone" required placeholder="Zone (e.g. Central)" class="h-10 px-3 rounded-xl border border-[#CBD5E1]" />
-            <button type="submit" class="h-10 rounded-xl bg-[#1458DD] text-white font-bold cursor-pointer">+ Add Locality</button>
-          </form>
-          <div class="grid sm:grid-cols-3 gap-3 text-xs">${overview.localities.map(l => `<div class="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-3"><div class="font-extrabold">${esc(l.zone)}, ${esc(l.city)}</div><div class="text-[#64748B] mt-0.5">ID: ${esc(l.id)} • C2B Radius: ${esc(l.c2bRadiusKm)} km</div></div>`).join('')}</div>
-        </div>`;
-        document.getElementById('locForm').onsubmit = async (e) => {
-          e.preventDefault();
-          await api('/admin/localities', { method: 'POST', body: JSON.stringify({ id: locId.value, city: locCity.value, zone: locZone.value }) });
-          toast(`Added ${locZone.value}, ${locCity.value}`); await loadAll();
-        };
-      } else if (currentTab === 'disputes') {
+    async function loadCurrent() {
+      showErrBanner('');
+      try {
+        overview = await api('/admin/overview');
+        renderKpis();
+        const box = document.getElementById('moduleBody');
+
+        if (activeMod === 'dashboard') {
+          const allMods = MODULE_GROUPS.flatMap(g => g.items).filter(i => i.id !== 'dashboard');
+          box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3"><h2 class="text-base font-extrabold">Executive Operations Hub</h2><p class="text-xs text-[#64748B]">All ${allMods.length} administrative modules below read live records from <code>${esc(demoMode ? 'Isolated Demo Workspace' : apiBase)}</code>.</p><div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs">${allMods.map(i => `<button type="button" data-jump="${esc(i.id)}" class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFD] hover:bg-[#EFF5FF] hover:border-[#5487ED] px-3 py-2.5 text-left font-bold cursor-pointer">${esc(i.label)} →</button>`).join('')}</div></div>`;
+          box.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { activeMod = b.dataset.jump; renderSidebar(); loadCurrent(); });
+          return;
+        }
+
+        if (activeMod === 'kyb' || activeMod === 'businesses') {
+          box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3"><h2 class="text-base font-extrabold">Businesses &amp; KYB Verification</h2><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[700px]"><thead><tr class="border-b border-[#E2E8F0] text-[#64748B] uppercase text-[11px]"><th class="py-2 pr-3">Shop</th><th class="py-2 pr-3">Locality</th><th class="py-2 pr-3">Capabilities</th><th class="py-2 pr-3">KYB</th><th class="py-2">Actions</th></tr></thead><tbody class="divide-y divide-[#F1F5F9]">` +
+            overview.businesses.map(b => `<tr><td class="py-2.5 pr-3 font-bold">${esc(b.displayName)}<div class="text-[11px] text-[#64748B] font-normal">${esc(b.id)}</div></td><td class="py-2.5 pr-3 uppercase">${esc(b.localityId)}</td><td class="py-2.5 pr-3 text-[11px] text-[#475569]">${esc((b.capabilities || []).join(', '))}</td><td class="py-2.5 pr-3 uppercase font-bold ${b.kybStatus === 'verified' ? 'text-[#16865B]' : b.kybStatus === 'pending' ? 'text-[#B7791F]' : 'text-[#C93636]'}">${esc(b.kybStatus)}</td><td class="py-2.5 flex gap-1.5"><button data-kyb="${esc(b.id)}:verified" class="px-2.5 py-1 rounded-lg bg-[#16865B] text-white font-bold cursor-pointer">Verify</button><button data-kyb="${esc(b.id)}:rejected" class="px-2.5 py-1 rounded-lg bg-[#C93636] text-white font-bold cursor-pointer">Reject</button><button data-kyb="${esc(b.id)}:suspended" class="px-2.5 py-1 rounded-lg bg-[#F1F5F9] font-bold cursor-pointer">Suspend</button></td></tr>`).join('') + `</tbody></table></div></div>`;
+          box.querySelectorAll('[data-kyb]').forEach(btn => btn.onclick = async () => { const [id, st] = btn.dataset.kyb.split(':'); await api(`/admin/merchants/${id}/kyb`, { method: 'POST', body: JSON.stringify({ kybStatus: st }) }); toast(`${id} → ${st.toUpperCase()}`); loadCurrent(); });
+          return;
+        }
+
+        if (activeMod === 'listings') {
+          box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3"><h2 class="text-base font-extrabold">B2C Listings Moderation (${overview.listings.length})</h2><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[700px]"><thead><tr class="border-b border-[#E2E8F0] text-[#64748B] uppercase text-[11px]"><th class="py-2 pr-3">Title</th><th class="py-2 pr-3">Area</th><th class="py-2 pr-3">Price</th><th class="py-2 pr-3">Qty</th><th class="py-2 pr-3">Status</th><th class="py-2">Actions</th></tr></thead><tbody class="divide-y divide-[#F1F5F9]">` +
+            overview.listings.slice(0, 40).map(l => `<tr><td class="py-2.5 pr-3 font-bold">${esc(l.title)}</td><td class="py-2.5 pr-3 uppercase">${esc(l.localityId)}</td><td class="py-2.5 pr-3 tabular font-bold">₹${((l.publicPricePaise || 0) / 100).toLocaleString('en-IN')}</td><td class="py-2.5 pr-3 tabular">${esc(l.availableQty)}</td><td class="py-2.5 pr-3 uppercase font-bold">${esc(l.moderationStatus)}</td><td class="py-2.5 flex gap-1"><button data-mod="${esc(l.id)}:approved" class="px-2 py-1 rounded-lg bg-[#16865B] text-white font-bold cursor-pointer">Approve</button><button data-mod="${esc(l.id)}:paused" class="px-2 py-1 rounded-lg bg-[#EFF5FF] text-[#1458DD] font-bold cursor-pointer">Pause</button></td></tr>`).join('') + `</tbody></table></div></div>`;
+          box.querySelectorAll('[data-mod]').forEach(btn => btn.onclick = async () => { const [id, st] = btn.dataset.mod.split(':'); await api(`/admin/listings/${id}/moderate`, { method: 'POST', body: JSON.stringify({ moderationStatus: st }) }); toast(`Listing ${id} → ${st}`); loadCurrent(); });
+          return;
+        }
+
+        if (activeMod === 'ranking') {
+          const w = overview.rankingWeights;
+          const labels = { price: 'Total Price', delivery: 'Delivery ETA', reliability: 'Reliability', reviews: 'Reviews', benefits: 'Offers/Bundles', inventoryAccuracy: 'Stock Accuracy', cancellations: 'Low Cancels', distance: 'Distance', fairExposure: 'Fair Exposure' };
+          box.innerHTML = `<form id="rankForm" class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 text-xs"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold">Fair Ranking Weights</h2><span id="rankSum" class="px-3 py-1 rounded-full bg-[#ECFDF5] text-[#16865B] font-extrabold">Total: 100%</span></div><div class="grid sm:grid-cols-3 gap-3">${Object.entries(labels).map(([k, lbl]) => `<label class="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-3 space-y-1"><span class="font-bold">${esc(lbl)} (%)</span><input type="number" min="0" max="100" name="${k}" value="${esc(w[k] ?? 0)}" class="w-full h-9 px-3 rounded-lg border border-[#CBD5E1] bg-white font-bold tabular" /></label>`).join('')}</div><button type="submit" class="px-5 py-2.5 rounded-xl bg-[#1458DD] text-white font-extrabold cursor-pointer">Save Weights</button></form>`;
+          const form = document.getElementById('rankForm');
+          form.addEventListener('input', () => {
+            const sum = Object.keys(labels).reduce((s, k) => s + Number(form.elements[k].value || 0), 0);
+            const b = document.getElementById('rankSum'); b.textContent = `Total: ${sum}%`; b.className = `px-3 py-1 rounded-full font-extrabold ${sum === 100 ? 'bg-[#ECFDF5] text-[#16865B]' : 'bg-[#FEF2F2] text-[#C93636]'}`;
+          });
+          form.onsubmit = async (e) => {
+            e.preventDefault();
+            const payload = {}; Object.keys(labels).forEach(k => payload[k] = Number(form.elements[k].value || 0));
+            try { await api('/admin/ranking-weights', { method: 'PUT', body: JSON.stringify(payload) }); toast('Ranking weights saved!'); loadCurrent(); } catch (ex) { toast(ex.message); }
+          };
+          return;
+        }
+
+        if (activeMod === 'localities') {
+          box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 text-xs"><h2 class="text-base font-extrabold">Cities &amp; Localities (${overview.localities.length})</h2><form id="locForm" class="grid sm:grid-cols-4 gap-2"><input id="locId" required placeholder="id (e.g. navsari)" class="h-10 px-3 rounded-xl border border-[#CBD5E1]" /><input id="locCity" required placeholder="City" class="h-10 px-3 rounded-xl border border-[#CBD5E1]" /><input id="locZone" required placeholder="Zone" class="h-10 px-3 rounded-xl border border-[#CBD5E1]" /><button type="submit" class="h-10 rounded-xl bg-[#1458DD] text-white font-bold cursor-pointer">+ Add Locality</button></form><div class="grid sm:grid-cols-3 gap-2.5">${overview.localities.map(l => `<div class="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-3"><div class="font-extrabold">${esc(l.zone)}, ${esc(l.city)}</div><div class="text-[#64748B]">ID: ${esc(l.id)} • Radius ${esc(l.c2bRadiusKm)} km</div></div>`).join('')}</div></div>`;
+          document.getElementById('locForm').onsubmit = async (e) => { e.preventDefault(); await api('/admin/localities', { method: 'POST', body: JSON.stringify({ id: locId.value, city: locCity.value, zone: locZone.value }) }); toast('Locality added!'); loadCurrent(); };
+          return;
+        }
+
+        if (activeMod === 'config') {
+          const c = overview.commercialConfig;
+          box.innerHTML = `<form id="cfgForm" class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 text-xs"><h2 class="text-base font-extrabold">Platform Configuration</h2><div class="grid sm:grid-cols-3 gap-3"><label class="space-y-1"><span class="font-bold">New Phone Fee (₹)</span><input id="cfgFee" type="number" value="${c.newPhoneCommissionPaise / 100}" class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-bold" /></label><label class="space-y-1"><span class="font-bold">10-Listing Pack (₹)</span><input id="cfgPack" type="number" value="${c.listingPack10Paise / 100}" class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-bold" /></label><label class="space-y-1"><span class="font-bold">Tech Plan Min (₹/mo)</span><input id="cfgTech" type="number" value="${c.technicianMonthlyMinPaise / 100}" class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-bold" /></label></div><button type="submit" class="px-5 py-2.5 rounded-xl bg-[#1458DD] text-white font-extrabold cursor-pointer">Save Config</button></form>`;
+          document.getElementById('cfgForm').onsubmit = async (e) => { e.preventDefault(); await api('/admin/config', { method: 'PUT', body: JSON.stringify({ newPhoneCommissionPaise: Number(cfgFee.value) * 100, listingPack10Paise: Number(cfgPack.value) * 100, technicianMonthlyMinPaise: Number(cfgTech.value) * 100 }) }); toast('Platform config updated!'); loadCurrent(); };
+          return;
+        }
+
+        // GENERIC SEARCHABLE, PAGINATED, RECORD-DETAIL TABLE FOR ALL OTHER 26 REAL BACKEND MODULES
+        modRows = await api(`/admin/module/${encodeURIComponent(activeMod)}`);
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = (modRows || []).filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q));
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (page > totalPages) page = totalPages;
+        const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+        const cols = slice.length > 0 ? Object.keys(slice[0]).slice(0, 6) : [];
+        const modLabel = MODULE_GROUPS.flatMap(g => g.items).find(i => i.id === activeMod)?.label || activeMod;
+
         box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3 text-xs">
-          <div class="text-[#475569]"><strong>Kaam:</strong> Customer ya dukaan ke beech price mismatch, stock missing, ya fake bid disputes yahan solve karein.</div>
-          ${overview.disputes.map(d => `<div class="rounded-xl border border-[#E2E8F0] p-4 flex flex-wrap items-center justify-between gap-3"><div><div class="font-extrabold">${esc(d.id)} • ${esc(d.entityType)} (${esc(d.entityId)})</div><div class="text-[#475569] mt-0.5">${esc(d.reason)}</div></div><div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${d.status === 'resolved' ? 'bg-[#ECFDF5] text-[#16865B]' : 'bg-[#FFF3D1] text-[#172033]'}">${esc(d.status)}</span>${d.status !== 'resolved' ? `<button data-dsp="${esc(d.id)}" class="px-3 py-1.5 rounded-lg bg-[#16865B] text-white font-bold cursor-pointer">Mark Resolved</button>` : ''}</div></div>`).join('')}
-        </div>`;
-        box.querySelectorAll('[data-dsp]').forEach(btn => btn.onclick = async () => {
-          await api(`/admin/disputes/${btn.dataset.dsp}`, { method: 'POST', body: JSON.stringify({ status: 'resolved', resolutionNote: 'Resolved by Founder Ops' }) });
-          toast(`Dispute ${btn.dataset.dsp} resolved`); await loadAll();
-        });
-      } else if (currentTab === 'config') {
-        const c = overview.commercialConfig;
-        box.innerHTML = `<form id="cfgForm" class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4 text-xs">
-          <div class="text-[#475569]"><strong>Kaam:</strong> Bina code change kiye commission rates, listing packs, aur platform features on/off karein.</div>
-          <div class="grid sm:grid-cols-3 gap-3">
-            <label class="space-y-1"><span class="font-bold">New Phone Fee (₹)</span><input id="cfgFee" type="number" value="${c.newPhoneCommissionPaise / 100}" class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-bold tabular" /></label>
-            <label class="space-y-1"><span class="font-bold">10-Listing Pack (₹)</span><input id="cfgPack" type="number" value="${c.listingPack10Paise / 100}" class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-bold tabular" /></label>
-            <label class="space-y-1"><span class="font-bold">Tech Plan Min (₹/mo)</span><input id="cfgTech" type="number" value="${c.technicianMonthlyMinPaise / 100}" class="w-full h-10 px-3 rounded-xl border border-[#CBD5E1] font-bold tabular" /></label>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h2 class="text-base font-extrabold">${esc(modLabel)}</h2><div class="text-[#64748B]">${filtered.length} record(s) from ${demoMode ? 'Demo Workspace' : 'Live Backend'}</div></div>
+            <input id="modSearchInput" type="search" value="${esc(searchQuery)}" placeholder="Search records..." class="h-9 px-3 rounded-xl border border-[#CBD5E1] w-56" />
           </div>
-          <div class="space-y-2"><div class="font-extrabold">Feature Flags</div><div class="grid sm:grid-cols-2 gap-2">${Object.entries(c.featureFlags).map(([k, v]) => `<label class="flex items-center justify-between rounded-xl border border-[#E2E8F0] px-3 py-2.5 cursor-pointer"><span>${esc(k)}</span><input type="checkbox" data-flag="${esc(k)}" ${v ? 'checked' : ''} class="w-4 h-4 accent-[#1458DD]" /></label>`).join('')}</div></div>
-          <button type="submit" class="min-h-[42px] px-5 rounded-xl bg-[#1458DD] text-white font-extrabold cursor-pointer">Save Authoritative Config</button>
-        </form>`;
-        document.getElementById('cfgForm').onsubmit = async (e) => {
-          e.preventDefault();
-          const flags = {};
-          box.querySelectorAll('[data-flag]').forEach(cb => flags[cb.dataset.flag] = cb.checked);
-          await api('/admin/config', { method: 'PUT', body: JSON.stringify({ newPhoneCommissionPaise: Number(cfgFee.value) * 100, listingPack10Paise: Number(cfgPack.value) * 100, technicianMonthlyMinPaise: Number(cfgTech.value) * 100, featureFlags: flags }) });
-          toast('Fees & feature flags saved!'); await loadAll();
-        };
-      } else if (currentTab === 'audit') {
-        box.innerHTML = `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3"><div class="text-xs text-[#475569]"><strong>Kaam:</strong> Har action ka permanent record — kisne kab KYB approve kiya, fee badli, ya dispute close kiya.</div><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[660px]"><thead><tr class="border-b border-[#E2E8F0] text-[#64748B] uppercase text-[11px]"><th class="py-2 pr-3">#</th><th class="py-2 pr-3">Time</th><th class="py-2 pr-3">Actor</th><th class="py-2 pr-3">Action</th><th class="py-2 pr-3">Target</th><th class="py-2">Detail</th></tr></thead><tbody class="divide-y divide-[#F1F5F9]">` +
-          audits.map(a => `<tr><td class="py-2 pr-3 font-mono">${esc(a.id)}</td><td class="py-2 pr-3 tabular text-[#64748B]">${esc(a.at.slice(11, 19))}</td><td class="py-2 pr-3 font-semibold">${esc(a.actorRole)}</td><td class="py-2 pr-3 font-mono font-bold text-[#1458DD]">${esc(a.action)}</td><td class="py-2 pr-3">${esc(a.entityType)}:${esc(a.entityId)}</td><td class="py-2 text-[#475569] font-mono text-[11px]">${esc(JSON.stringify(a.detail))}</td></tr>`).join('') +
-          `</tbody></table></div></div>`;
+          ${slice.length === 0 ? `<div class="py-8 text-center text-[#64748B]">No records found in <strong>${esc(modLabel)}</strong>.</div>` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left min-w-[640px]">
+                <thead><tr class="border-b border-[#E2E8F0] text-[#64748B] uppercase text-[10px]">${cols.map(c => `<th class="py-2 pr-3">${esc(c)}</th>`).join('')}<th class="py-2">Detail</th></tr></thead>
+                <tbody class="divide-y divide-[#F1F5F9]">
+                  ${slice.map((row, idx) => `<tr>${cols.map(c => `<td class="py-2.5 pr-3 max-w-[200px] truncate">${esc(typeof row[c] === 'object' ? JSON.stringify(row[c]) : row[c])}</td>`).join('')}<td class="py-2.5"><button type="button" data-view="${idx}" class="px-2.5 py-1 rounded-lg bg-[#EFF5FF] text-[#1458DD] font-bold cursor-pointer">View</button></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <span class="text-[#64748B]">Page ${page} of ${totalPages}</span>
+              <div class="flex gap-1.5">
+                <button id="prevPg" type="button" ${page <= 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-[#CBD5E1] font-bold disabled:opacity-40 cursor-pointer">Prev</button>
+                <button id="nextPg" type="button" ${page >= totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-[#CBD5E1] font-bold disabled:opacity-40 cursor-pointer">Next</button>
+              </div>
+            </div>
+          `}
+        </div>`;
+
+        document.getElementById('modSearchInput')?.addEventListener('input', (e) => { searchQuery = e.target.value; page = 1; loadCurrent(); });
+        document.getElementById('prevPg')?.addEventListener('click', () => { page -= 1; loadCurrent(); });
+        document.getElementById('nextPg')?.addEventListener('click', () => { page += 1; loadCurrent(); });
+        box.querySelectorAll('[data-view]').forEach(btn => btn.onclick = () => openDetailRecord(`${modLabel} Record`, slice[Number(btn.dataset.view)]));
+      } catch (err) {
+        showErrBanner(err.message);
       }
     }
 
-    async function openDemo() {
+    document.getElementById('envSelect').onchange = (e) => {
+      env = e.target.value;
+      document.getElementById('apiBaseInput').value = ENV_URLS[env] || '';
+    };
+    document.getElementById('sidebarToggle').onclick = () => document.getElementById('sidebar').classList.toggle('hidden');
+    document.getElementById('closeDetailModal').onclick = () => document.getElementById('detailModal').classList.add('hidden');
+    document.getElementById('resetDemoBtn').onclick = () => { DEMO = freshDemo(); loadCurrent(); toast('Demo reset'); };
+    document.getElementById('refreshBtn').onclick = () => loadCurrent().then(() => toast('Refreshed'));
+    document.getElementById('logoutBtn').onclick = () => { token = null; document.getElementById('consoleApp').classList.add('hidden'); document.getElementById('authGate').classList.remove('hidden'); };
+
+    document.getElementById('demoPreviewBtn').onclick = () => {
       demoMode = true;
-      document.getElementById('modeBadge').textContent = 'Demo';
+      env = 'demo';
+      document.getElementById('modeBadge').textContent = 'DEMO';
       document.getElementById('demoNotice').classList.remove('hidden');
-      document.getElementById('adminIdentity').textContent = 'Founder Control Room (Interactive Demo)';
+      document.getElementById('adminIdentity').textContent = 'Isolated Demo Workspace';
       document.getElementById('authGate').classList.add('hidden');
       document.getElementById('consoleApp').classList.remove('hidden');
-      await loadAll();
-    }
+      renderSidebar();
+      loadCurrent();
+    };
 
-    document.getElementById('demoPreviewBtn').onclick = openDemo;
-    document.getElementById('resetDemoBtn').onclick = async () => { DEMO_STATE = freshDemo(); await loadAll(); toast('Demo reset!'); };
     document.getElementById('loginForm').onsubmit = async (e) => {
       e.preventDefault();
+      env = document.getElementById('envSelect').value;
+      if (env === 'demo') { document.getElementById('demoPreviewBtn').click(); return; }
       apiBase = document.getElementById('apiBaseInput').value.trim().replace(/\/$/, '');
-      const err = document.getElementById('loginErr');
-      err.classList.add('hidden');
+      const errEl = document.getElementById('loginErr');
+      errEl.classList.add('hidden');
       try {
         demoMode = false;
-        const res = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: emailInput.value, password: passInput.value }) });
-        if (!res.user.isPlatformAdmin) throw new Error('Platform admin account required.');
-        token = res.token;
-        document.getElementById('modeBadge').textContent = 'Live API';
+        const data = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: emailInput.value, password: passInput.value }) });
+        if (!data.user.isPlatformAdmin) throw new Error('Platform admin account required.');
+        token = data.token;
+        document.getElementById('modeBadge').textContent = env.toUpperCase();
         document.getElementById('demoNotice').classList.add('hidden');
-        document.getElementById('adminIdentity').textContent = `${res.user.fullName} • ${res.user.email}`;
+        document.getElementById('adminIdentity').textContent = `${data.user.fullName} • ${data.user.email}`;
         document.getElementById('authGate').classList.add('hidden');
         document.getElementById('consoleApp').classList.remove('hidden');
-        await loadAll();
+        renderSidebar();
+        loadCurrent();
       } catch (ex) {
-        err.innerHTML = `Backend <code>${esc(apiBase)}</code> abhi running nahi hai (${esc(ex.message)}). Live backend host karne ke baad connect karein — ya upar <strong>Enter Control Room (Interactive Demo)</strong> dabayein!`;
-        err.classList.remove('hidden');
+        errEl.textContent = `Could not connect to ${apiBase}: ${ex.message}. Live mode stays disconnected (no silent demo fallback).`;
+        errEl.classList.remove('hidden');
       }
     };
-    document.getElementById('refreshBtn').onclick = () => loadAll().then(() => toast('Refreshed'));
-    document.getElementById('logoutBtn').onclick = () => { token = null; document.getElementById('consoleApp').classList.add('hidden'); document.getElementById('authGate').classList.remove('hidden'); };
   </script>
 </body>
 </html>
