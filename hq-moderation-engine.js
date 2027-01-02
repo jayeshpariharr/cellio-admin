@@ -62,14 +62,18 @@
   function checkStudioPhotoMinimum(listing) {
     var cat = String((listing && listing.category) || '').toUpperCase();
     var photos = Array.isArray(listing && listing.photos) ? listing.photos : [];
-    var actual = photos.filter(function (p) { return p && p.url && p.mediaKind !== 'stock' && p.mediaKind !== 'ai_generated'; });
+    var actual = photos.filter(function (p) {
+      return p && p.url && p.mediaKind !== 'stock' && p.mediaKind !== 'ai_generated'
+        && p.reviewStatus !== 'rejected' && p.reviewStatus !== 'replacement_requested';
+    });
     if (cat === 'NEW_PHONES') return { ok: true, required: 0, count: actual.length, source: 'hq_catalogue' };
-    if (cat === 'REPICK' || cat === 'ACCESSORIES') {
+    var needsFour = cat === 'REPICK' || cat === 'ACCESSORIES' || (cat === 'EXCLUSIVES' && (!listing || listing.isBundleOrDeviceSubmission !== false));
+    if (needsFour) {
       return {
         ok: actual.length >= 4,
         required: 4,
         count: actual.length,
-        error: actual.length < 4 ? 'Minimum 4 actual photos required before approval (' + actual.length + '/4). Video clips do not count.' : null,
+        error: actual.length < 4 ? 'Minimum 4 actual photos required before approval (' + actual.length + '/4 Photos Uploaded). Video clips do not count.' : null,
       };
     }
     return { ok: true, required: 0, count: actual.length, source: 'hq_or_merchant' };
@@ -115,10 +119,36 @@
     };
   }
 
+  function reviewIndividualStudioMedia(listing, mediaId, action, reason) {
+    var act = String(action || '').trim().toLowerCase();
+    var cleanReason = String(reason || '').trim();
+    if (['approve', 'reject', 'request_replacement'].indexOf(act) === -1) {
+      return { ok: false, error: 'Use approve, reject, or request_replacement.' };
+    }
+    if ((act === 'reject' || act === 'request_replacement') && !cleanReason) {
+      return { ok: false, error: 'A clear reason is mandatory for ' + act + '.' };
+    }
+    var reviewStatus = act === 'approve' ? 'approved' : act === 'reject' ? 'rejected' : 'replacement_requested';
+    var next = JSON.parse(JSON.stringify(listing || {}));
+    if (mediaId === 'video') {
+      if (!next.videoClip) return { ok: false, error: 'No video attached.' };
+      next.videoClip.reviewStatus = reviewStatus;
+      next.videoClip.reviewReason = cleanReason;
+    } else {
+      var found = (next.photos || []).find(function (p) { return p.id === mediaId; });
+      if (!found) return { ok: false, error: 'Photo not found.' };
+      found.reviewStatus = reviewStatus;
+      found.reviewReason = cleanReason;
+    }
+    var check = checkStudioPhotoMinimum(next);
+    return { ok: true, listing: next, activePhotoCount: check.count, autoDowngraded: mediaId !== 'video' && !check.ok };
+  }
+
   global.CellioHqEngine = {
     evaluateListingMedia: evaluateListingMedia,
     checkStudioPhotoMinimum: checkStudioPhotoMinimum,
     validateStudioHqDecision: validateStudioHqDecision,
+    reviewIndividualStudioMedia: reviewIndividualStudioMedia,
     verifyCustomerListingPrivacy: verifyCustomerListingPrivacy,
     hasHqPermission: hasHqPermission,
     formatHonestMetric: formatHonestMetric,
